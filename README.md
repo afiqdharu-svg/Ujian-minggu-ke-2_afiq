@@ -13,7 +13,8 @@ Repository tugas **Modul 11: Dasar Relational Database (RDBMS) & SQL DDL/DML unt
 └── src/test/java/com/juaracoding/banking/db/
     ├── DatabaseTestSupport.java             # Helper koneksi JDBC, SQL loader, dan SAVEPOINT rollback
     ├── CoreBankingSchemaConstraintTest.java # Verifikasi skema, tipe NUMERIC, negative test constraints, simulasi DML
-    └── CoreBankingQaQueriesTest.java        # Eksekusi & assertion otomatis 5 query dari 03_qa_validation_queries.sql
+    ├── CoreBankingQaQueriesTest.java        # Eksekusi & assertion otomatis 5 query dari 03_qa_validation_queries.sql
+    └── CoreBankingAdvancedQaTest.java       # Pengujian lanjutan Sesi 1-6 (truncation, NOT NULL, UPDATE/DELETE, JOIN, idempotency)
 ```
 
 ## Cakupan Pengujian Otomatis
@@ -33,6 +34,13 @@ Repository tugas **Modul 11: Dasar Relational Database (RDBMS) & SQL DDL/DML unt
      - **Query 3**: Pencarian nasabah `Aminah` atau `Hermawan` secara *case-insensitive* (`ILIKE`).
      - **Query 4**: 2 transaksi dengan nominal terbesar (`ORDER BY amount DESC LIMIT 2`).
      - **Query 5**: Transaksi `FAILED` beserta `failure_reason` dengan awalan `TRX-2026` (`LIKE`).
+
+3. **`CoreBankingAdvancedQaTest`**
+   - **Silent Data Truncation Guard**: Memverifikasi batas `VARCHAR(n)` pada metadata dan memastikan input melebihi batas ditolak dengan `SQLState 22001`.
+   - **Constraints & Defaults**: Negative test `NOT NULL` (`SQLState 23502`), `admin_fee < 0` (`SQLState 23514`), status `PENDING`, serta verifikasi nilai `DEFAULT`.
+   - **DML `UPDATE` & `DELETE` Rollback-Safe**: Memastikan `UPDATE`/`DELETE` dengan `WHERE` spesifik hanya memengaruhi 1 baris dan perubahan saldo negatif ditolak.
+   - **Audit Trail & Query Lanjutan**: Validasi `JOIN` lintas 3 tabel (`customers` → `accounts` → `transactions`), paginasi `LIMIT/OFFSET`, filter rentang tanggal `BETWEEN`, dan `NOT IN ('IDR')`.
+   - **Idempotency / Double Deduction Guard**: Memverifikasi `reference_number UNIQUE` menolak retry transaksi duplikat (`SQLState 23505`).
 
 ## Cara Menjalankan Automation Test
 
